@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>ATLAS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif}
+body{background:#0b0b0b;color:#fff}
+
+/* HEADER */
+header{
+  position:fixed;top:0;width:100%;
+  padding:20px 60px;
+  background:rgba(0,0,0,.9);
+  display:flex;justify-content:space-between;align-items:center;
+  z-index:100;
+}
+.logo{font-size:1.8rem;font-weight:800;letter-spacing:4px}
+nav span{margin-left:30px;cursor:pointer}
+nav span:hover{opacity:.7}
+
+/* HERO */
+.hero{
+  height:100vh;display:flex;align-items:center;justify-content:center;
+  text-align:center;
+}
+.hero h1{font-size:4rem}
+.hero p{opacity:.7;margin-top:20px}
+
+/* SEÇÕES */
+section{padding:120px 60px}
+h2{text-align:center;font-size:2.5rem;margin-bottom:60px}
+
+/* PRODUTOS */
+.produtos{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:40px;
+}
+.card{
+  background:#111;border-radius:25px;overflow:hidden;
+  transition:.4s;
+}
+.card:hover{transform:translateY(-15px)}
+.card img{width:100%;height:300px;object-fit:cover}
+.info{padding:20px}
+.info button{
+  width:100%;padding:14px;margin-top:15px;
+  background:#1faa59;border:none;border-radius:10px;
+  color:#fff;font-weight:700;cursor:pointer;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.9);
+  display:none;align-items:center;justify-content:center;
+}
+.modal-box{
+  background:#111;padding:30px;border-radius:20px;
+  width:95%;max-width:520px;
+}
+.item{
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid #333;padding:10px 0;
+}
+.item button{
+  background:#b00020;color:#fff;border:none;
+  padding:6px 10px;border-radius:6px;cursor:pointer;
+}
+
+/* CHECKOUT */
+input,select{
+  width:100%;padding:12px;margin:8px 0;
+  background:#0b0b0b;border:1px solid #333;
+  color:#fff;border-radius:8px;
+}
+.checkout button{
+  width:100%;padding:15px;margin-top:15px;
+  background:#25d366;color:#000;
+  font-weight:800;border:none;border-radius:10px;
+  cursor:pointer;
+}
+
+.close{
+  margin-top:15px;width:100%;padding:12px;
+  border:none;border-radius:10px;
+}
+
+/* FOOTER */
+footer{text-align:center;padding:40px;opacity:.6}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">ATLAS</div>
+  <nav>
+    <span onclick="scrollToId('loja')">Loja</span>
+    <span onclick="abrirCarrinho()">Carrinho 🛒 <span id="count"></span></span>
+    <span onclick="window.open('https://wa.me/27988390280','_blank')">WhatsApp</span>
+    <span onclick="window.open('https://instagram.com/atlasceooo','_blank')">Instagram</span>
+  </nav>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>ATLAS</h1>
+    <p></p>
+  </div>
+</div>
+
+<section id="loja">
+<h2>Ultimo Drop!</h2>
+<div class="produtos" id="produtos"></div>
+</section>
+
+<footer>© 2026 ATLAS — DAS RUAS PRO MUNDO</footer>
+
+<!-- CARRINHO -->
+<div class="modal" id="modal">
+<div class="modal-box">
+
+<h3>Carrinho</h3>
+<div id="lista"></div>
+<p id="total"></p>
+
+<div class="checkout">
+<h4>Entrega</h4>
+
+<input id="cep" placeholder="CEP" onblur="buscarCEP()">
+<input id="rua" placeholder="Rua">
+<input id="bairro" placeholder="Bairro">
+<input id="cidade" placeholder="Cidade">
+
+<select id="estado" onchange="calcularFrete()">
+<option value="">Estado</option>
+<option value="20">SP</option><option value="25">RJ</option>
+<option value="30">MG</option><option value="35">ES</option>
+<option value="35">PR</option><option value="40">SC</option>
+<option value="45">RS</option>
+<option value="50">BA</option><option value="55">PE</option>
+<option value="60">CE</option>
+<option value="70">PA</option>
+<option value="80">AM</option>
+</select>
+
+<p id="frete"></p>
+
+<button onclick="finalizar()">Finalizar no WhatsApp</button>
+</div>
+
+<button class="close" onclick="fecharCarrinho()">Fechar</button>
+
+</div>
+</div>
+
+<script>
+/* PRODUTOS */
+const produtos = [
+ ["Camiseta Boxy #Swag",79,99,"https://images.unsplash.com/photo-1520975922203-bb2dbb59e7a6"],
+ ["Camiseta Lisa #Swag",69,99,"https://images.unsplash.com/photo-1602810319428-019690571b5b"],
+ ["Camiseta Ronaldo Fênomeno",110,0,"https://images.unsplash.com/photo-1618354691373-6caa6b0633cf"],
+ ["Camiseta Chave",59,99,"https://images.unsplash.com/photo-1600185365483-26d7a4cc7519"],
+ ["Camiseta Atlas",129,9,"https://images.unsplash.com/photo-1521334884684-d80222895322"]
+];
+
+const area = document.getElementById("produtos");
+produtos.forEach(p=>{
+  area.innerHTML += `
+  <div class="card">
+    <img src="${p[2]}">
+    <div class="info">
+      <h3>${p[0]}</h3>
+      <p>R$ ${p[1].toFixed(2)}</p>
+      <button onclick="add('${p[0]}',${p[1]})">Adicionar</button>
+    </div>
+  </div>`;
+});
+
+/* CARRINHO */
+let cart={}, frete=0;
+
+function add(n,p){
+  cart[n]=(cart[n]||{q:0,p:p});
+  cart[n].q++;
+  atualizar();
+}
+
+function atualizar(){
+  let c=0;for(let i in cart)c+=cart[i].q;
+  count.innerText=c?`(${c})`:"";
+}
+
+function abrirCarrinho(){
+  lista.innerHTML="";
+  let total=0;
+  for(let i in cart){
+    total+=cart[i].q*cart[i].p;
+    lista.innerHTML+=`
+    <div class="item">
+      <span>${i} (${cart[i].q}x)</span>
+      <button onclick="remover('${i}')">❌</button>
+    </div>`;
+  }
+  total+=frete;
+  document.getElementById("total").innerText="Total: R$ "+total.toFixed(2);
+  modal.style.display="flex";
+}
+
+function remover(i){
+  delete cart[i];
+  abrirCarrinho();
+  atualizar();
+}
+
+function calcularFrete(){
+  frete=Number(estado.value||0);
+  freteEl.innerText="Frete: R$ "+frete.toFixed(2);
+  abrirCarrinho();
+}
+
+/* VIA CEP */
+function buscarCEP(){
+  let c = cep.value.replace(/\D/g,'');
+  if(c.length!==8) return;
+  fetch(`https://viacep.com.br/ws/${c}/json/`)
+  .then(r=>r.json())
+  .then(d=>{
+    rua.value=d.logradouro||"";
+    bairro.value=d.bairro||"";
+    cidade.value=d.localidade||"";
+  });
+}
+
+/* FINALIZAR */
+function finalizar(){
+  let msg="Pedido ATLAS:%0A";
+  for(let i in cart) msg+=`${i} (${cart[i].q}x)%0A`;
+  msg+=`Frete: R$ ${frete}%0A`;
+  msg+=`Endereço:%0A${rua.value}, ${bairro.value}, ${cidade.value} - ${estado.options[estado.selectedIndex].text}`;
+  window.open(`https://wa.me/27988390280?text=${msg}`,"_blank");
+}
+
+function fecharCarrinho(){modal.style.display="none"}
+function scrollToId(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+</script>
+
+</body>
+</html>
